@@ -37,7 +37,8 @@ parser.add_argument('-d', '--delete', nargs='?', const='delete',
                     default=None, metavar='-d *.service',
                     help='deletes a unit file, -d [unit name]')
 
-parser.add_argument('-dy', '--delete-deactivate', nargs='?', const='delete', 
+parser.add_argument('-dy', '--delete-deactivate', nargs='?', 
+                    const='delete-deactivate', 
                     default=None, metavar='-d *.service',
                     help='deletes & deactivates a unit file, -d [unit name]')
 home = Path.home()
@@ -542,6 +543,7 @@ class ServiceMaker:
                     #The name and path of the service to be deleted
                     delete_path = Path(re.search('(?<=Path: )\\D+',json_data[self.choice-1])[0])
                     service_name = re.search('(?:.{3,20}).service',json_data[self.choice-1])[0]
+                    service_type = re.search('(?<=s/u: )\\D{4,6}',json_data[self.choice-1])[0]
                     
                     #Checks if the user wants to delete said service
                     print(f"\nAre you sure you want to delete {service_name}?")
@@ -551,12 +553,18 @@ class ServiceMaker:
                     if self.fail_choice == 'y':
 
                         #Needs to check if a system or user service file
-                        run(["sudo", "systemctl", "stop", service_name])
-                        #run(["sudo", "systemctl", "--user", "stop", service_name], check=True)
-                        #run(["sudo", "systemctl", "--user", "kill", "--signal=SIGKILL", service_name], check=True)
-                        run(["sudo", "systemctl", "disable", service_name])
-                        run(["sudo", "systemctl", "daemon-reload"])
-                        run(["sudo","rm","-r", delete_path])
+                        if service_type == 'system':
+                            run(["sudo", "systemctl", "stop", service_name])
+                            run(["sudo", "systemctl", "disable", service_name])
+                            run(["sudo", "systemctl", "daemon-reload"])
+                            run(["sudo","rm","-r", delete_path])
+
+                        if service_type == 'user':
+                            run(["sudo", "systemctl", "--user", "stop", service_name])
+                            run(["sudo", "systemctl", "--user", "kill", "--signal=SIGKILL", service_name])
+                            run(["sudo", "systemctl", "daemon-reload"])
+                            run(["sudo","rm","-r", delete_path])
+
 
                     elif self.fail_choice == 'n':
                         return None
@@ -579,46 +587,54 @@ class ServiceMaker:
             else:
                 print("There is no data.json file!")
 
-    #def deactivate_service(self):
-    #    """Deactivates system or user service"""
+    def delete_deactivate(self):
+        """Deactivates system or user service"""
 
-    #    #if args.delete:
 
-    #    #if args.delete_deactivate:
-    #    #if args.delete_deactivate:
+        if self.data_path.exists() and self.data_path.stat().st_size > 2:
 
-    #        with open(self.data_path, "r", encoding="utf-8") as f:
-    #            json_data = json.load(f)
+            if args.delete_deactivate:
 
-    #        count = 0
-    #        for service in json_data:
-    #            service_name = re.search(f"{args.delete}.service",json_data[count])[0]
-    #            system_or_user = re.search('(?<=s/u: )\\d{4,6}',json_data[count])[0]
+                if args.delete_deactivate == "delete-deactivate":
+                    print(f"""\nError: must specify name of service to delete
+                            e.g. 'sdm.py -dy service'""")
 
-    #            if service_name == True and system_or_user == "System":
-    #                delete_path = Path(re.search('(?<=Path: )\\D+',json_data[count])[0])
-    #                run(["sudo", "systemctl", "stop", service_name], check=True)
-    #                run(["sudo", "systemctl", "disable", service_name], check=True)
-    #                run(["sudo", "systemctl", "daemon-reload"], check=True)
-    #                run(["sudo","rm","-r", delete_path], check=True)
-    #                del json_data[count]
+                elif args.delete_deactivate != "delete-deactivate":
 
-    #                print(f"\nSystem service: {service_name} has been deleted!")
+                    with open(self.data_path, "r", encoding="utf-8") as f:
+                        json_data = json.load(f)
 
-    #            elif service_name == True and system_or_user == "User":
-    #                delete_path = Path(re.search('(?<=Path: )\\D+',json_data[count])[0])
-    #                run(["sudo", "systemctl", "stop", service_name], check=True)
-    #                run(["sudo", "systemctl", "disable", service_name], check=True)
-    #                run(["sudo", "systemctl", "daemon-reload"], check=True)
-    #                run(["sudo","rm","-r", delete_path], check=True)
-    #                del json_data[count]
+                    count = 0
+                    for service in json_data:
+                        delete_path = Path(re.search('(?<=Path: )\\D+',json_data[count])[0])
+                        service_name = f"{args.delete_deactivate}.service"
+                        service_type = re.search('(?<=s/u: )\\d{4,6}',json_data[count])[0]
 
-    #                print(f"\nUser service: {service_name} has been deleted!")
-    #            else:
-    #                count += 1
-    #            
-    #        with open(self.data_path, "w", encoding="utf-8") as f:
-    #            json.dump(json_data, f, ensure_ascii=False, indent=2)  
+                        if service_type== "system":
+                            run(["sudo", "systemctl", "stop", service_name])
+                            run(["sudo", "systemctl", "kill", "--signal=SIGKILL", service_name])
+                            run(["sudo", "systemctl", "disable", service_name])
+                            run(["sudo", "systemctl", "daemon-reload"])
+                            run(["sudo","rm","-r", delete_path])
+                            del json_data[count]
+
+                            print(f"\nSystem service: {service_name} has been deleted!")
+
+                        elif service_name == "user":
+                            run(["sudo", "systemctl", "--user", "stop", service_name])
+                            run(["sudo", "systemctl", "--user", "kill", "--signal=SIGKILL", service_name])
+                            run(["sudo", "systemctl", "daemon-reload"])
+                            run(["sudo","rm","-r", delete_path])
+                            del json_data[count]
+
+                            print(f"\nUser service: {service_name} has been deleted!")
+                        else:
+                            count += 1
+                        
+                    with open(self.data_path, "w", encoding="utf-8") as f:
+                        json.dump(json_data, f, ensure_ascii=False, indent=2)  
+        else:
+            print(f"\nThere are no services to delete!")
 
 
 args = parser.parse_args()
@@ -673,7 +689,7 @@ elif args.delete:
 
 elif args.delete_deactivate:
     sdm_delete_yes = ServiceMaker()
-    sdm_delete_yes.delete_service()
+    sdm_delete_yes.delete_deactivate()
 
 else:
     parser.parse_args(["-h"])
