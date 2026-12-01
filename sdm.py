@@ -49,8 +49,6 @@ class ServiceMaker:
         """Select from: new, list, delete and write the name of the service"""
         self.data_path = Path("./data.json")
         self.script_directories = Path("./script_directories.json")
-        self.service_directories = Path("./service_directories.json")
-        #self.service_option =''
 
     def new_service(self):
         """Makes new service"""
@@ -250,15 +248,15 @@ class ServiceMaker:
                 print(f"Please pick from 1 through 6")
 
             if self.service_option == 1:
-                self.service_location = f"/etc/systemd/system/"
+                self.service_location = f"/etc/systemd/system"
             elif self.service_option == 2:
                 self.service_location = Path(__file__).resolve().parent / "services"
             elif self.service_option == 3:
-                self.service_location = f"{home}/.config/systemd/user/"
+                self.service_location = f"{home}/.config/systemd/user"
             elif self.service_option == 4:
-                self.service_location = f"/etc/systemd/user/"
+                self.service_location = f"/etc/systemd/user"
             elif self.service_option == 5:
-                self.service_location = f"{home}/.local/share/systemd/user/"
+                self.service_location = f"{home}/.local/share/systemd/user"
             elif self.service_option == 6:
                 print(f"Enter directory of .service file")
                 self.service_location = input(f"\n:")
@@ -284,8 +282,8 @@ class ServiceMaker:
         if args.new_system or args.new_system_activate:
             #Asking the user where to save the .service unit file
             print(f"\nWhere do you want to save your system.service file?")
-            print(f"\n1) /etc/systemd/system/")
-            print(f"2) sdm directory: sdm/services/")
+            print(f"\n1) /etc/systemd/system")
+            print(f"2) sdm directory: sdm/services")
             print(f"3) other location")
             self.service_option = int(input("\n:"))
 
@@ -297,7 +295,7 @@ class ServiceMaker:
                 print(f"Please pick 1, 2, or 3")
 
             if self.service_option == 1:
-                self.service_location = f"/etc/systemd/system/"
+                self.service_location = f"/etc/systemd/system"
             elif self.service_option == 2:
                 self.service_location = Path(__file__).resolve().parent / "services"
             elif self.service_option == 3:
@@ -330,11 +328,11 @@ class ServiceMaker:
                 print(f"Please pick from 1 through 5")
 
             if self.service_option == 1:
-                self.service_location = f"{home}/.config/systemd/user/"
+                self.service_location = f"{home}/.config/systemd/user"
             elif self.service_option == 2:
-                self.service_location = f"/etc/systemd/user/"
+                self.service_location = f"/etc/systemd/user"
             elif self.service_option == 3:
-                self.service_location = f"{home}/.local/share/systemd/user/"
+                self.service_location = f"{home}/.local/share/systemd/user"
             elif self.service_option == 4:
                 self.service_location = Path(__file__).resolve().parent / "services"
             elif self.service_option == 5:
@@ -343,7 +341,7 @@ class ServiceMaker:
             else:
                 None
                 
-            self.service_path = Path(f"{self.service_location}{self.new_service}")
+            self.service_path = Path(f"{self.service_location}/{self.new_service}")
             self.data = f"{self.new_service}     s/u: user        Path: {self.service_path}"
 
             self.service_path.parent.mkdir(parents=True, exist_ok=True)
@@ -357,8 +355,8 @@ class ServiceMaker:
                 self.new_service = f"{str(args.new_system)}.service"
 
             else:
-                print(f"\nEnter a name for your user service")
-                self.new_service = input(":")
+                print(f"\nEnter a name for your system service")
+                self.new_service = f"{input(":")}.service"
 
         elif args.new_system_activate:
 
@@ -366,8 +364,8 @@ class ServiceMaker:
                 self.new_service = f"{str(args.new_system_activate)}.service"
 
             else:
-                print(f"\nEnter a name for your user service")
-                self.new_service = input(":")
+                print(f"\nEnter a name for your system service")
+                self.new_service = f"{input(":")}.service"
 
     def new_user_service(self):
         """Makes new user service"""
@@ -378,7 +376,7 @@ class ServiceMaker:
 
             else:
                 print(f"\nEnter a name for your user service")
-                self.new_service = input(":")
+                self.new_service = f"{input(":")}.service"
 
         elif args.new_user_activate:
 
@@ -387,7 +385,7 @@ class ServiceMaker:
 
             else:
                 print(f"\nEnter a name for your user service")
-                self.new_service = input(":")
+                self.new_service = f"{input(":")}.service"
 
     def activate_service(self):
         """Activates new unit file"""
@@ -440,6 +438,7 @@ class ServiceMaker:
             choice = input("y/n: ")
 
             if choice == "y":
+                run(["systemctl", "--user", "link", self.service_path])
                 run(["systemctl", "--user", "daemon-reload"], check=True, )
                 run(["systemctl", "--user", "enable", "--now", self.new_service], check=True, )
 
@@ -452,9 +451,9 @@ class ServiceMaker:
             choice = input("y/n: ")
 
             if choice == "y":
-                run(["sudo", "systemctl", "link", self.service_path], check=True)
-                run(["sudo", "systemctl", "daemon-reload"], check=True)
-                run(["sudo", "systemctl", "enable", "--now",  self.new_service], check=True)
+                run(["sudo", "systemctl", "link", self.service_path])
+                run(["sudo", "systemctl", "daemon-reload"])
+                run(["sudo", "systemctl", "enable", "--now",  self.new_service])
 
             else:
                 return None
@@ -467,8 +466,9 @@ class ServiceMaker:
 
         elif args.new_user_activate:
 
-            run(["systemctl", "--user", "daemon-reload"], check=True, )
-            run(["systemctl", "--user", "enable", "--now", self.new_service], check=True, )
+            run(["systemctl", "--user", "link", self.service_path])
+            run(["systemctl", "--user", "daemon-reload"])
+            run(["systemctl", "--user", "enable", "--now", self.new_service])
 
         else:
             return None
@@ -479,6 +479,11 @@ class ServiceMaker:
         if self.data_path.exists():
             with open(self.data_path, "r", encoding="utf-8") as f:
                 json_data = json.load(f)
+
+            json_data.append(self.data)
+
+            with open(self.data_path, "w", encoding="utf-8") as f:
+                json.dump(json_data, f, ensure_ascii=False, indent=2)
 
         else:
             json_data = []
