@@ -1,4 +1,4 @@
-# Systemd-Manger
+# Systemd-Manager
 
 Small collection of practical Linux automation tools:
 
