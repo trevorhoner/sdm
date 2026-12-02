@@ -16,7 +16,7 @@ Both `restic-auto` and `systemd-manager` can be run together or separately.
 
 ## Installation
 
-```bash
+```
 git clone https://github.com/trevorhoner/systemd-restic-tools.git
 cd systemd-restic-tools```
 
