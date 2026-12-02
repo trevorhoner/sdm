@@ -10,7 +10,7 @@ SOURCE="$HOME/"
 TAGS="--tag home-folder --tag $(date +%Y-%m)"
 
 # ─── Home Backups ───────────────────────────────────────────────────
-EXTERNAL_REPO="/home/trevor/backups"
+EXTERNAL_REPO="/path/to/your/external/repo/"
 EXTERNAL_LOG="$HOME/.log/restic-external.log"
 EXTERNAL_EXCLUDES=(
     "$HOME/.*"
@@ -18,13 +18,13 @@ EXTERNAL_EXCLUDES=(
     "$HOME/Downloads"
 )
 
-#CLOUD_REPO="de4875@de48975.rsync.net:restic"
-#CLOUD_LOG="$HOME/.log/restic-cloud.log"
-#CLOUD_EXCLUDES=(
-#    "$HOME/.*"
-#    "$HOME/Downloads"
-#    "$HOME/Games"
-#)
+CLOUD_REPO="example@example.rsync.net:restic"
+CLOUD_LOG="$HOME/.log/restic-cloud.log"
+CLOUD_EXCLUDES=(
+    "$HOME/.*"
+    "$HOME/Downloads"
+    "$HOME/Games"
+)
 
 # ─── Log Logic ──────────────────────────────────────────────────────
 ALL_LOGS=("$EXTERNAL_LOG") #"$CLOUD_LOG")
@@ -134,6 +134,6 @@ backup_and_prune() {
 
 # ─── Execute Backups ────────────────────────────────────────────────
 backup_and_prune "$EXTERNAL_REPO" "$EXTERNAL_LOG" "$SOURCE" "${EXTERNAL_EXCLUDES[@]}"
-#backup_and_prune "$CLOUD_REPO" "$CLOUD_LOG" "$SOURCE" "${CLOUD_EXCLUDES[@]}"
+backup_and_prune "$CLOUD_REPO" "$CLOUD_LOG" "$SOURCE" "${CLOUD_EXCLUDES[@]}"
 
 log "All operations completed"
