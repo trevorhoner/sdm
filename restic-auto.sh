@@ -4,12 +4,12 @@
 
 set -u
 
-# ─── Common settings ────────────────────────────────────────────────
+# ─── User-Settings ────────────────────────────────────────────────
 PASSFILE="$HOME/.restic-passphrase"
-SOURCE="$HOME/"
+BACKUP_SOURCE="$HOME/"
 TAGS="--tag home-folder --tag $(date +%Y-%m)"
 
-# ─── Home Backups ───────────────────────────────────────────────────
+#External-Drive Repo
 EXTERNAL_REPO="/path/to/your/external/repo/"
 EXTERNAL_LOG="$HOME/.log/restic-external.log"
 EXTERNAL_EXCLUDES=(
@@ -18,6 +18,7 @@ EXTERNAL_EXCLUDES=(
     "$HOME/Downloads"
 )
 
+#Cloud-Storage Repo
 CLOUD_REPO="example@example.rsync.net:restic"
 CLOUD_LOG="$HOME/.log/restic-cloud.log"
 CLOUD_EXCLUDES=(
@@ -133,7 +134,6 @@ backup_and_prune() {
 }
 
 # ─── Execute Backups ────────────────────────────────────────────────
-backup_and_prune "$EXTERNAL_REPO" "$EXTERNAL_LOG" "$SOURCE" "${EXTERNAL_EXCLUDES[@]}"
-backup_and_prune "$CLOUD_REPO" "$CLOUD_LOG" "$SOURCE" "${CLOUD_EXCLUDES[@]}"
-
+backup_and_prune "$EXTERNAL_REPO" "$EXTERNAL_LOG" "$BACKUP_SOURCE" "${EXTERNAL_EXCLUDES[@]}"
+backup_and_prune "$CLOUD_REPO" "$CLOUD_LOG" "$BACKUP_SOURCE" "${CLOUD_EXCLUDES[@]}"
 log "All operations completed"
