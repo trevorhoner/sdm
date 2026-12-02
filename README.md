@@ -96,7 +96,8 @@ This file should contain your restic password to your repositories. This script 
 
 3. **Change settings**
 
-```bash # ─── User-Settings ────────────────────────────────────────────────
+```bash
+# ─── User-Settings ────────────────────────────────────────────────
 PASSFILE="$HOME/.restic-passphrase"
 BACKUP_SOURCE="$HOME/"
 TAGS="--tag home-folder --tag $(date +%Y-%m)"
@@ -117,7 +118,7 @@ CLOUD_EXCLUDES=(
     "$HOME/.*"
     "$HOME/Downloads"
     "$HOME/Games"
-)```
+)bash```
 
 Each line should be self-explanatory. 
 
