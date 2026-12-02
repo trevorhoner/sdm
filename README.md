@@ -1,4 +1,4 @@
-# systemd-restic-tools
+# Systemd-Manger
 
 Small collection of practical Linux automation tools:
 
@@ -118,7 +118,7 @@ CLOUD_EXCLUDES=(
     "$HOME/.*"
     "$HOME/Downloads"
     "$HOME/Games"
-)bash```
+)```
 
 Each line should be self-explanatory. 
 
