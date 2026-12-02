@@ -1,4 +1,4 @@
-# systemd-restic-tools
+# systemd-restic-tools (sdm)
 
 Small collection of practical Linux automation tools:
 
@@ -17,8 +17,8 @@ Both `restic-auto` and `systemd-manager` can be run together or separately.
 ## Installation
 
 ```bash
-git clone https://github.com/trevorhoner/systemd-restic-tools.git
-cd systemd-restic-tools
+git clone https://github.com/trevorhoner/sdm.git
+cd sdm
 ```
 
 ## Usage
