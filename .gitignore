@@ -3,3 +3,4 @@ services
 script_directories.json
 service_directories.json
 .direnv/
+.envrc
