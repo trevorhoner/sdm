@@ -1,4 +1,4 @@
-# systemd-restic-tools (sdm)
+# Systemd-Restic-Tools (sdm)
 
 Small collection of practical Linux automation tools:
 
@@ -23,7 +23,7 @@ cd sdm
 
 ## Usage
 
-### systemd-manager
+### Systemd-Manager
 
 `systemd-manager` (or `sdm.py`) is a Python tool that creates and manages systemd units for automating user-written bash scripts on boot.
 
@@ -104,7 +104,7 @@ Deactivates and deletes the specified systemd unit that was created with `sdm.py
 
 ---
 
-### restic-auto
+### Restic-Auto
 
 `restic-auto` (or `restic-auto.sh`) is a simple bash script that automates backing up your files with restic to both an external drive and cloud storage.
 
