@@ -269,16 +269,10 @@ class ServiceMaker:
                 self.service_path = Path(f"{self.service_location}/{self.new_service}")
                 self.data = f"{self.new_service}     s/u: system        Path: {self.service_path}"
 
-                self.service_path.parent.mkdir(parents=True, exist_ok=True)
-                self.service_path.write_text(self.service)
-
             else:
 
                 self.service_path = Path(f"{self.service_location}/{self.new_service}")
                 self.data = f"{self.new_service}     s/u: user        Path: {self.service_path}"
-
-                self.service_path.parent.mkdir(parents=True, exist_ok=True)
-                self.service_path.write_text(self.service)
 
         if args.new_system or args.new_system_activate:
             #Asking the user where to save the .service unit file
@@ -307,9 +301,6 @@ class ServiceMaker:
                 
             self.service_path = Path(f"{self.service_location}/{self.new_service}")
             self.data = f"{self.new_service}     s/u: system        Path: {self.service_path}"
-
-            self.service_path.parent.mkdir(parents=True, exist_ok=True)
-            self.service_path.write_text(self.service)
 
         if args.new_user or args.new_user_activate:
             #Asking the user where to save the .service unit file
@@ -345,8 +336,11 @@ class ServiceMaker:
             self.service_path = Path(f"{self.service_location}/{self.new_service}")
             self.data = f"{self.new_service}     s/u: user        Path: {self.service_path}"
 
-            self.service_path.parent.mkdir(parents=True, exist_ok=True)
-            self.service_path.write_text(self.service)
+        self.service_temp = Path(f"./{self.new_service}")
+
+        self.service_path.parent.mkdir(parents=True, exist_ok=True)
+        self.service_temp.write_text(self.service)
+        run(["sudo", "mv", self.service_temp, self.service_path])
 
     def new_system_service(self):
         """Makes new system service for systemd"""
@@ -543,7 +537,7 @@ class ServiceMaker:
                     #The name and path of the service to be deleted
                     delete_path = Path(re.search('(?<=Path: )\\D+',json_data[self.choice-1])[0])
                     service_name = re.search('(?:.{3,20}).service',json_data[self.choice-1])[0]
-                    service_type = re.search('(?<=s/u: )\\D{4,6}',json_data[self.choice-1])[0]
+                    service_type = re.search('(?<=s/u: )\\D{4,6}',json_data[self.choice-1])[0].strip()
                     
                     #Checks if the user wants to delete said service
                     print(f"\nAre you sure you want to delete {service_name}?")
@@ -560,10 +554,10 @@ class ServiceMaker:
                             run(["sudo","rm","-r", delete_path])
 
                         if service_type == 'user':
-                            run(["sudo", "systemctl", "--user", "stop", service_name])
-                            run(["sudo", "systemctl", "--user", "kill", "--signal=SIGKILL", service_name])
-                            run(["sudo", "systemctl", "daemon-reload"])
-                            run(["sudo","rm","-r", delete_path])
+                            run(["systemctl", "--user", "stop", service_name])
+                            run(["systemctl", "--user", "kill", "--signal=SIGKILL", service_name])
+                            run(["systemctl", "--user", "daemon-reload"])
+                            run(["rm","-r", delete_path])
 
 
                     elif self.fail_choice == 'n':
@@ -608,9 +602,9 @@ class ServiceMaker:
                     for service in json_data:
                         delete_path = Path(re.search('(?<=Path: )\\D+',json_data[count])[0])
                         service_name = f"{args.delete_deactivate}.service"
-                        service_type = re.search('(?<=s/u: )\\d{4,6}',json_data[count])[0]
+                        service_type = re.search('(?<=s/u: )\\D{4,6}',json_data[count])[0].strip()
 
-                        if service_type== "system":
+                        if service_type == "system":
                             run(["sudo", "systemctl", "stop", service_name])
                             run(["sudo", "systemctl", "kill", "--signal=SIGKILL", service_name])
                             run(["sudo", "systemctl", "disable", service_name])
@@ -620,11 +614,11 @@ class ServiceMaker:
 
                             print(f"\nSystem service: {service_name} has been deleted!")
 
-                        elif service_name == "user":
-                            run(["sudo", "systemctl", "--user", "stop", service_name])
-                            run(["sudo", "systemctl", "--user", "kill", "--signal=SIGKILL", service_name])
-                            run(["sudo", "systemctl", "daemon-reload"])
-                            run(["sudo","rm","-r", delete_path])
+                        elif service_type == "user":
+                            run(["systemctl", "--user", "stop", service_name])
+                            run(["systemctl", "--user", "kill", "--signal=SIGKILL", service_name])
+                            run(["systemctl", "--user", "daemon-reload"])
+                            run(["rm","-r", delete_path])
                             del json_data[count]
 
                             print(f"\nUser service: {service_name} has been deleted!")
